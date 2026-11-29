@@ -1,0 +1,93 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hostel_db}
+      POSTGRES_USER: ${POSTGRES_USER:-hostel_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - hostel_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hostel_user} -d ${POSTGRES_DB:-hostel_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - hostel_internal
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: production
+      DEBUG: "false"
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-hostel_user}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-hostel_db}
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?set JWT_SECRET_KEY in .env}
+      # Frontend is proxied through nginx on the same origin (see
+      # frontend/nginx.conf) so CORS_ORIGINS only matters if something
+      # calls the API directly, cross-origin.
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://your-domain.example}
+      TIMEZONE: ${TIMEZONE:-Asia/Kolkata}
+      UPLOAD_DIR: /app/storage/uploads
+      FACE_DATA_DIR: /app/storage/face_data
+      REPORT_DIR: /app/storage/reports
+      BACKUP_DIR: /app/storage/backups
+      SMS_PROVIDER: ${SMS_PROVIDER:-}
+      SMS_API_KEY: ${SMS_API_KEY:-}
+      SMS_SENDER: ${SMS_SENDER:-}
+    volumes:
+      - hostel_uploads:/app/storage/uploads
+      - hostel_face_data:/app/storage/face_data
+      - hostel_reports:/app/storage/reports
+      - hostel_backups:/app/storage/backups
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    networks:
+      - hostel_internal
+      - hostel_external
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Empty = same-origin via nginx proxy (see frontend/nginx.conf).
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${APP_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    networks:
+      - hostel_internal
+      - hostel_external
+
+networks:
+  # DB is reachable only from the backend - never expose Postgres
+  # directly. Frontend and backend share hostel_internal too, since
+  # nginx needs to reach the backend container by service name.
+  hostel_internal:
+    internal: true
+  hostel_external: {}
+
+volumes:
+  hostel_postgres_data:
+  hostel_uploads:
+  hostel_face_data:
+  hostel_reports:
+  hostel_backups:

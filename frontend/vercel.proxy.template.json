@@ -1,0 +1,41 @@
+{
+  "_comment": "Copy API rewrites into frontend/vercel.json (via scripts/windows/set_vercel_tunnel.ps1) once your active Cloudflare Tunnel HTTPS URL is generated so API calls remain same-origin on Vercel.",
+  "headers": [
+    {
+      "source": "/hostel-walkthrough/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://REPLACE_WITH_ACTIVE_CLOUDFLARE_TUNNEL/api/:path*"
+    },
+    {
+      "source": "/health",
+      "destination": "https://REPLACE_WITH_ACTIVE_CLOUDFLARE_TUNNEL/health"
+    },
+    {
+      "source": "/ready",
+      "destination": "https://REPLACE_WITH_ACTIVE_CLOUDFLARE_TUNNEL/ready"
+    },
+    {
+      "source": "/((?!api/|health$|ready$|assets/|hostel-walkthrough/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

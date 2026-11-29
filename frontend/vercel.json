@@ -1,0 +1,28 @@
+{
+  "headers": [
+    {
+      "source": "/hostel-walkthrough/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!api/|health$|ready$|assets/|hostel-walkthrough/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

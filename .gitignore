@@ -1,0 +1,41 @@
+# Python / Backend
+backend/venv/
+backend/.pytest_cache/
+**/__pycache__/
+**/*.pyc
+*.egg-info/
+
+# Active Databases, Backups, Student Photos, Face Embeddings & Generated Reports
+backend/storage/*.db
+backend/storage/*.db-*
+backend/storage/backups/
+backend/storage/face_data/
+backend/storage/face_samples/
+backend/storage/uploads/
+backend/storage/reports/
+storage/
+
+# Environment Secrets & TLS Certificates / Private Keys
+.env
+**/.env
+**/.env.*
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+backend/certs/
+**/*.pem
+**/*.key
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+
+# Local Executables, Logs & PIDs
+cloudflared.exe
+*.log
+*.pid
+
+# Duplicate / Unused Raw Walkthrough Image Folders (keep frontend/public/hostel-walkthrough)
+Hostel_management_website_walkth_3ccfa716_1080p1-ezgif-split/
+ezgif-1449a67788a9c97f-jpg/

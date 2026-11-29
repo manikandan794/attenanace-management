@@ -1,0 +1,16 @@
+.env
+.git
+.gitignore
+__pycache__/
+*.pyc
+.pytest_cache/
+storage/uploads/*
+storage/face_data/*
+storage/reports/*
+storage/backups/*
+storage/*.db
+storage/*.db-wal
+storage/*.db-shm
+*.egg-info
+.venv/
+venv/

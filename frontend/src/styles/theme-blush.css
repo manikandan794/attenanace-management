@@ -1,0 +1,71 @@
+/* ==========================================================================
+   THEME 1: BLUSH & CHARCOAL (Public Landing Page Only)
+   Palette:
+     - Petal: #FBF5F2 (Main background - 60%)
+     - Charcoal: #2B2B2E (Text, headings, primary buttons - 25%)
+     - Blush: #D8A7A0 (Accents & highlights - 10%)
+     - Powder: #EADBD5 (Sections & cards - 5%)
+     - Primary button text: #FFFFFF
+   ========================================================================== */
+
+:root[data-theme="blush"] {
+  color-scheme: light;
+
+  --blush-petal: #FBF5F2;
+  --blush-charcoal: #2B2B2E;
+  --blush-accent: #D8A7A0;
+  --blush-powder: #EADBD5;
+  --blush-btn-text: #FFFFFF;
+
+  --bg-app: #FBF5F2;
+  --bg-panel: #EADBD5;
+  --bg-panel-alt: #F3E9E4;
+  --bg-elevated: #FFFFFF;
+  --bg-topbar: rgba(251, 245, 242, 0.94);
+
+  --text-primary: #2B2B2E;
+  --text-secondary: #525055;
+  --text-muted: #6C686E;
+
+  --accent: #D8A7A0;
+  --accent-strong: #2B2B2E;
+  --accent-hover: #1E1E21;
+  --accent-text: #FFFFFF;
+  --accent-soft: rgba(216, 167, 160, 0.24);
+  --accent-glow: rgba(216, 167, 160, 0.35);
+
+  --border-subtle: rgba(43, 43, 46, 0.12);
+  --border-strong: rgba(216, 167, 160, 0.72);
+  --shadow-card: 0 8px 28px rgba(43, 43, 46, 0.06);
+  --focus-ring: 0 0 0 3px rgba(216, 167, 160, 0.55);
+
+  /* Preserve semantic status colours */
+  --success: #16a34a;
+  --success-bg: rgba(22, 163, 74, 0.12);
+  --warning: #d97706;
+  --warning-bg: rgba(217, 119, 6, 0.12);
+  --danger: #dc2626;
+  --danger-bg: rgba(220, 38, 38, 0.12);
+  --info: #0284c7;
+  --info-bg: rgba(2, 132, 199, 0.12);
+
+  /* Landing token bindings scoped strictly to Blush theme */
+  --cin-bg-main: #FBF5F2;
+  --cin-bg-section: #EADBD5;
+  --cin-bg-card: #EADBD5;
+  --cin-bg-card-hover: #E3CFC8;
+  --cin-border-subtle: rgba(43, 43, 46, 0.12);
+  --cin-border-accent: #D8A7A0;
+  --cin-accent-blush: #D8A7A0;
+  --cin-charcoal: #2B2B2E;
+  --cin-text-primary: #2B2B2E;
+  --cin-text-secondary: #525055;
+  --cin-text-muted: #6C686E;
+  --cin-btn-bg: #2B2B2E;
+  --cin-btn-text: #FFFFFF;
+}
+
+:root[data-theme="blush"] body {
+  background: #FBF5F2;
+  color: #2B2B2E;
+}

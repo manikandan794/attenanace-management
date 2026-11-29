@@ -1,0 +1,59 @@
+/* ==========================================================================
+   THEME 2: EMERALD & BRASS (Boys & Girls Hostels, Auth & All Internal Pages)
+   Palette:
+     - Emerald: #0F3D2E (Main background - 60%)
+     - Parchment: #F3EEE3 (Text & headings - 25%)
+     - Brass: #C9A46A (Primary buttons & accents - 10%)
+     - Forest: #1C5A45 (Cards & sections - 5%)
+     - Primary button text: #111111
+   ========================================================================== */
+
+:root[data-theme="emerald"],
+:root:not([data-theme="blush"]) {
+  color-scheme: dark;
+
+  --em-emerald: #0F3D2E;
+  --em-parchment: #F3EEE3;
+  --em-brass: #C9A46A;
+  --em-forest: #1C5A45;
+  --em-btn-text: #111111;
+
+  --bg-app: #0F3D2E;
+  --bg-panel: #1C5A45;
+  --bg-panel-alt: #164B39;
+  --bg-elevated: #236B53;
+  --bg-topbar: rgba(15, 61, 46, 0.94);
+  --bg-nav: rgba(22, 75, 57, 0.88);
+  --bg-backdrop: rgba(8, 34, 25, 0.78);
+
+  --text-primary: #F3EEE3;
+  --text-secondary: #D4CEBE;
+  --text-muted: #B0A995;
+
+  --accent: #C9A46A;
+  --accent-hover: #D6B580;
+  --accent-text: #111111;
+  --accent-soft: rgba(201, 164, 106, 0.16);
+  --accent-glow: rgba(201, 164, 106, 0.28);
+
+  /* Backward-compatible aliases so existing utility classes inherit Brass & Parchment cleanly */
+  --blue-500: #C9A46A;
+  --blue-600: #C9A46A;
+  --blue-400: #D6B580;
+  --blue-glow: rgba(201, 164, 106, 0.28);
+
+  --border-subtle: rgba(243, 238, 227, 0.15);
+  --border-strong: rgba(201, 164, 106, 0.42);
+  --shadow-card: 0 6px 24px rgba(5, 22, 16, 0.34);
+  --focus-ring: 0 0 0 3px rgba(201, 164, 106, 0.45);
+
+  /* Preserved semantic green, red & amber status colours */
+  --success: #22c55e;
+  --success-bg: rgba(34, 197, 94, 0.16);
+  --warning: #f59e0b;
+  --warning-bg: rgba(245, 158, 11, 0.16);
+  --danger: #ef4444;
+  --danger-bg: rgba(239, 68, 68, 0.18);
+  --info: #38bdf8;
+  --info-bg: rgba(56, 189, 248, 0.16);
+}
