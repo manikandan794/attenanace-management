@@ -22,15 +22,15 @@
     "rewrites":  [
                      {
                          "source":  "/api/:path*",
-                         "destination":  "https://trademarks-though-continued-luke.trycloudflare.com/api/:path*"
+                         "destination":  "https://commons-forest-greensboro-toolbox.trycloudflare.com/api/:path*"
                      },
                      {
                          "source":  "/health",
-                         "destination":  "https://trademarks-though-continued-luke.trycloudflare.com/health"
+                         "destination":  "https://commons-forest-greensboro-toolbox.trycloudflare.com/health"
                      },
                      {
                          "source":  "/ready",
-                         "destination":  "https://trademarks-though-continued-luke.trycloudflare.com/ready"
+                         "destination":  "https://commons-forest-greensboro-toolbox.trycloudflare.com/ready"
                      },
                      {
                          "source":  "/((?!api/|health$|ready$|assets/|hostel-walkthrough/).*)",
