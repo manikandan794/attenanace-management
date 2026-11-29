@@ -43,5 +43,7 @@ $config = [ordered]@{
     )
 }
 
-$config | ConvertTo-Json -Depth 6 | Set-Content -Path $vercelPath -Encoding UTF8
-Write-Host "Updated $vercelPath with same-origin proxy rewrites -> $trimmed"
+$json = ($config | ConvertTo-Json -Depth 6) + "`n"
+$utf8NoBom = New-Object System.Text.UTF8Encoding $false
+[System.IO.File]::WriteAllText($vercelPath, $json, $utf8NoBom)
+Write-Host "Updated $vercelPath with same-origin proxy rewrites -> $trimmed (UTF-8 without BOM)"
