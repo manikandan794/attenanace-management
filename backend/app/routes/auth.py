@@ -286,6 +286,12 @@ def student_change_password(payload: StudentChangePasswordRequest,
         if not payload.current_password or not verify_password(payload.current_password, creds.password_hash):
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Current password is incorrect")
 
+    if verify_password(payload.new_password, creds.password_hash):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "New password must be different from your current temporary password.",
+        )
+
     creds.password_hash = hash_password(payload.new_password)
     creds.must_change_password = False
     db.commit()

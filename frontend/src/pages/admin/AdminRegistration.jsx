@@ -72,6 +72,7 @@ export default function AdminRegistration() {
         name: studentName,
         registerNumber: regNo,
         temporaryPassword: result.temporary_password,
+        usesStudentPassword: Boolean(result.uses_student_password || !result.temporary_password),
       });
       setReviewTarget(null);
       pending.reload();
@@ -581,21 +582,32 @@ function TempPasswordModal({ result, onClose }) {
           Register Number: <strong style={{ fontFamily: 'monospace' }}>{result.registerNumber}</strong>
         </p>
 
-        <div className="reg-temp-box">
-          <span className="reg-detail-label">Generated Temporary Password (One-Time View)</span>
-          <div className="reg-temp-code">{result.temporaryPassword}</div>
-          <button
-            type="button"
-            className={`btn ${copied ? 'btn-success' : 'btn-primary'} btn-block mt-12`}
-            onClick={copyPassword}
-          >
-            {copied ? 'Password Copied!' : 'Copy Temporary Password'}
-          </button>
-        </div>
+        {result.usesStudentPassword || !result.temporaryPassword ? (
+          <div className="reg-temp-box" style={{ padding: '14px 16px' }}>
+            <span className="reg-detail-label">Student-Selected Temporary Password</span>
+            <p className="text-sm text-secondary mt-8" style={{ marginBottom: 0, lineHeight: 1.5 }}>
+              The student will sign in using their register number and the temporary password they created during registration, and will be required to set a new permanent password upon first login.
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="reg-temp-box">
+              <span className="reg-detail-label">Generated Temporary Password (One-Time View)</span>
+              <div className="reg-temp-code">{result.temporaryPassword}</div>
+              <button
+                type="button"
+                className={`btn ${copied ? 'btn-success' : 'btn-primary'} btn-block mt-12`}
+                onClick={copyPassword}
+              >
+                {copied ? 'Password Copied!' : 'Copy Temporary Password'}
+              </button>
+            </div>
 
-        <p className="text-xs text-secondary mb-16" style={{ lineHeight: 1.5 }}>
-          Share this temporary password securely with the student. They must set a new password upon first login.
-        </p>
+            <p className="text-xs text-secondary mb-16" style={{ lineHeight: 1.5 }}>
+              Share this temporary password securely with the student. They must set a new password upon first login.
+            </p>
+          </>
+        )}
 
         <button type="button" className="btn btn-secondary btn-block" onClick={onClose}>
           Done / Close

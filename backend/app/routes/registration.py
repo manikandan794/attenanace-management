@@ -12,6 +12,7 @@ from app.models import (
     AcademicYear, Admin, Department, PendingRegistration,
     PendingRegistrationStatus, RegistrationLink, Student,
 )
+from app.security.auth import hash_password
 from app.security.deps import get_current_admin, require_hostel_match
 from app.services import registration_service
 from app.services.audit_service import log_action
@@ -204,6 +205,8 @@ async def submit_registration(
     token: str,
     register_number: str = Form(...),
     name: str = Form(...),
+    temporary_password: str = Form(...),
+    confirm_temporary_password: Optional[str] = Form(None),
     student_mobile: Optional[str] = Form(None),
     email: Optional[str] = Form(None),
     parent_name: Optional[str] = Form(None),
@@ -221,6 +224,17 @@ async def submit_registration(
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_ENTITY,
             {"code": "VALIDATION_ERROR", "message": "Register number and full name are required."},
+        )
+
+    if not temporary_password or not temporary_password.strip() or len(temporary_password) < 8:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            {"code": "WEAK_PASSWORD", "message": "Temporary password must be at least 8 characters long."},
+        )
+    if confirm_temporary_password is not None and temporary_password != confirm_temporary_password:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            {"code": "PASSWORD_MISMATCH", "message": "Temporary passwords do not match."},
         )
 
     effective_year_id = link.restrict_year_id if link.restrict_year_id else year_id
@@ -269,6 +283,7 @@ async def submit_registration(
     if photo is not None and photo.filename:
         photo_path = await validate_and_save_photo(photo, settings.UPLOAD_DIR)
 
+    password_hash = hash_password(temporary_password)
     pending = registration_service.submit_pending_registration(
         db, link,
         register_number=reg_clean,
@@ -280,6 +295,7 @@ async def submit_registration(
         parent_name=parent_name.strip() if parent_name else None,
         parent_mobile=parent_mobile.strip() if parent_mobile else None,
         photo_path=photo_path,
+        password_hash=password_hash,
     )
     return {
         "success": True,
@@ -345,7 +361,12 @@ def approve_pending(pending_id: int, admin: Admin = Depends(get_current_admin), 
     log_action(db, hostel_id=admin.hostel_id, actor_type="ADMIN", actor_id=admin.id,
                actor_label=admin.username, action="REGISTRATION_APPROVED", module="registration",
                target_type="student", target_id=student.id, summary=student.register_number)
-    return {"student_pk": student.id, "register_number": student.register_number, "temporary_password": temp_password}
+    return {
+        "student_pk": student.id,
+        "register_number": student.register_number,
+        "temporary_password": temp_password,
+        "uses_student_password": bool(pending.password_hash),
+    }
 
 
 class RejectPayload(BaseModel):

@@ -78,6 +78,7 @@ class PendingRegistration(Base, TimestampMixin, HostelScopedMixin):
     parent_name = Column(String(120), nullable=True)
     parent_mobile = Column(String(20), nullable=True)
     photo_path = Column(String(255), nullable=True)
+    password_hash = Column(String(255), nullable=True)
 
     status = Column(SAEnum(PendingRegistrationStatus), default=PendingRegistrationStatus.PENDING,
                      nullable=False, index=True)

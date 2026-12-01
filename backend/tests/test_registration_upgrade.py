@@ -38,7 +38,7 @@ def test_public_url_generation_and_cors_inclusion(client, monkeypatch):
         assert g_body["public_url"] == f"https://rrase-hostel.vercel.app/register/{g_body['token']}"
 
         # Production mode ignores localhost Origin header when PUBLIC_FRONTEND_URL is unset
-        monkeypatch.delenv("PUBLIC_FRONTEND_URL", raising=False)
+        monkeypatch.setenv("PUBLIC_FRONTEND_URL", "")
         monkeypatch.setenv("ENVIRONMENT", "production")
         monkeypatch.setenv("SECRET_KEY", "prod-test-secret-value-1234567890")
         monkeypatch.setenv("JWT_SECRET_KEY", "prod-test-jwt-secret-value-1234567890")
@@ -96,20 +96,28 @@ def test_girls_hostel_registration_hostel_tamper_ignored_and_isolation(client, d
     boys_hostel_id = db_session.query(Hostel).filter(Hostel.hostel_code == "BOYS").first().id
 
     # Public submission without auth, attempting to pass hostel_id of BOYS in form data
+    girls_temp_pw = "GirlsTemp418!"
     sub = client.post(
         f"/api/v1/registration/public/{g_link['token']}/submit",
         data={
-            "register_number": " 418GIRL001 ",
+            "register_number": " 418GIRLREG01 ",
             "name": " Priya Nair ",
             "hostel_id": str(boys_hostel_id),
             "student_mobile": "9876543210",
             "email": "priya@example.com",
+            "temporary_password": girls_temp_pw,
+            "confirm_temporary_password": girls_temp_pw,
         },
         files={"photo": ("photo.jpg", io.BytesIO(_jpeg_bytes()), "image/jpeg")},
     )
     assert sub.status_code == 200
     assert sub.json()["hostel_code"] == "GIRLS"
     sub_id = sub.json()["submission_id"]
+
+    # Cannot log in while pending approval
+    assert client.post("/api/v1/auth/student/login", json={
+        "hostel_code": "GIRLS", "register_number": "418GIRLREG01", "password": girls_temp_pw,
+    }).status_code == 401
 
     # Boys admin must NOT see, review, approve, reject, or access photo of Girls pending registration
     assert not any(p["id"] == sub_id for p in client.get("/api/v1/registration/pending", headers=boys_hdr).json())
@@ -118,25 +126,33 @@ def test_girls_hostel_registration_hostel_tamper_ignored_and_isolation(client, d
     assert client.post(f"/api/v1/registration/pending/{sub_id}/reject", headers=boys_hdr).status_code == 404
     assert client.patch(f"/api/v1/registration/links/{g_link['id']}/deactivate", headers=boys_hdr).status_code == 404
 
-    # Girls admin sees pending photo and approves
+    # Girls admin sees pending photo and approves (preserves student-chosen temp password)
     assert client.get(f"/api/v1/registration/pending/{sub_id}/photo", headers=girls_hdr).status_code == 200
     app_res = client.post(f"/api/v1/registration/pending/{sub_id}/approve", headers=girls_hdr)
     assert app_res.status_code == 200
-    assert app_res.json()["register_number"] == "418GIRL001"
-    temp_pw = app_res.json()["temporary_password"]
+    assert app_res.json()["register_number"] == "418GIRLREG01"
+    assert app_res.json()["temporary_password"] is None
+    assert app_res.json()["uses_student_password"] is True
 
-    # Approved student can log in ONLY to GIRLS hostel (not BOYS)
+    # Approved student can log in ONLY to GIRLS hostel (not BOYS) using their chosen temp password
+    g_login = client.post("/api/v1/auth/student/login", json={
+        "hostel_code": "GIRLS", "register_number": "418GIRLREG01", "password": girls_temp_pw,
+    })
+    assert g_login.status_code == 200
+    assert g_login.json()["must_change_password"] is True
     assert client.post("/api/v1/auth/student/login", json={
-        "hostel_code": "GIRLS", "register_number": "418GIRL001", "password": temp_pw,
-    }).status_code == 200
-    assert client.post("/api/v1/auth/student/login", json={
-        "hostel_code": "BOYS", "register_number": "418GIRL001", "password": temp_pw,
+        "hostel_code": "BOYS", "register_number": "418GIRLREG01", "password": girls_temp_pw,
     }).status_code == 401
 
     # Submitting again with same register number (case-insensitive) against GIRLS link is blocked
     dup_stu = client.post(
         f"/api/v1/registration/public/{g_link['token']}/submit",
-        data={"register_number": "418girl001", "name": "Duplicate Approved"},
+        data={
+            "register_number": "418girlreg01",
+            "name": "Duplicate Approved",
+            "temporary_password": girls_temp_pw,
+            "confirm_temporary_password": girls_temp_pw,
+        },
     )
     assert dup_stu.status_code == 409
     assert dup_stu.json()["error"]["code"] == "ALREADY_REGISTERED"
@@ -153,7 +169,12 @@ def test_atomic_submission_limit_prevents_overshoot(client, db_session):
     def do_submit(idx: int):
         return client.post(
             f"/api/v1/registration/public/{link['token']}/submit",
-            data={"register_number": f"418RACE0{idx}", "name": f"Race Student {idx}"},
+            data={
+                "register_number": f"418RACE0{idx}",
+                "name": f"Race Student {idx}",
+                "temporary_password": f"RacePass{idx}!",
+                "confirm_temporary_password": f"RacePass{idx}!",
+            },
         )
 
     with ThreadPoolExecutor(max_workers=2) as pool:

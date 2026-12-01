@@ -129,11 +129,17 @@ def test_public_registration_with_photo_and_approval(client):
         "label": "2026 Batch Test",
     }).json()
 
-    # Public student registers with photo
+    # Public student registers with photo and chosen temporary password
     img_bytes = make_test_image_bytes()
+    chosen_pw = "FinalTemp418!"
     submit_res = client.post(
         f"/api/v1/registration/public/{link['token']}/submit",
-        data={"register_number": "418FINAL001", "name": "Final Student"},
+        data={
+            "register_number": "418FINAL001",
+            "name": "Final Student",
+            "temporary_password": chosen_pw,
+            "confirm_temporary_password": chosen_pw,
+        },
         files={"photo": ("student_photo.jpg", io.BytesIO(img_bytes), "image/jpeg")},
     )
     assert submit_res.status_code == 200
@@ -152,13 +158,14 @@ def test_public_registration_with_photo_and_approval(client):
     assert p_photo.status_code == 200
     assert p_photo.headers["content-type"] == "image/jpeg"
 
-    # Admin approves
+    # Admin approves (preserves student-chosen temp password)
     approve = client.post(f"/api/v1/registration/pending/{p_record['id']}/approve", headers=headers)
     assert approve.status_code == 200
-    temp_pw = approve.json()["temporary_password"]
+    assert approve.json()["temporary_password"] is None
+    assert approve.json()["uses_student_password"] is True
 
     # Student logs in with temporary password
     s_login = client.post("/api/v1/auth/student/login", json={
-        "hostel_code": "BOYS", "register_number": "418FINAL001", "password": temp_pw,
+        "hostel_code": "BOYS", "register_number": "418FINAL001", "password": chosen_pw,
     })
     assert s_login.status_code == 200

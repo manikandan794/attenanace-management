@@ -263,7 +263,12 @@ def test_student_and_pending_photo_access_controls(client):
     link = client.post("/api/v1/registration/links", headers=boys_headers, json={"label": "Photo Auth"}).json()
     sub = client.post(
         f"/api/v1/registration/public/{link['token']}/submit",
-        data={"register_number": "P1-PEND-1", "name": "Pending Photo"},
+        data={
+            "register_number": "P1-PEND-1",
+            "name": "Pending Photo",
+            "temporary_password": "PhotoPass1!",
+            "confirm_temporary_password": "PhotoPass1!",
+        },
         files={"photo": ("pend.jpg", io.BytesIO(img_bytes), "image/jpeg")},
     )
     assert sub.status_code == 200

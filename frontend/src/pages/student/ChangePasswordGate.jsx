@@ -22,6 +22,10 @@ export default function ChangePasswordGate() {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (!newPassword || newPassword.length < 8) {
+      toast.error('New password must be at least 8 characters long.');
+      return;
+    }
     if (newPassword !== confirm) {
       toast.error("Passwords don't match.");
       return;
@@ -45,7 +49,7 @@ export default function ChangePasswordGate() {
         <div className="card">
           <h2 style={{ marginTop: 0 }}>Set a new password</h2>
           <p className="text-sm text-secondary">
-            You're using a temporary password issued by your hostel admin. Please set your own password to continue.
+            You&apos;re using a temporary password. Please set your own new permanent password to continue.
           </p>
           <form onSubmit={submit}>
             <div className="field">

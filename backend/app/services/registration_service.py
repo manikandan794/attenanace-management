@@ -66,7 +66,8 @@ def get_usable_link_or_404(db: Session, token: str) -> RegistrationLink:
 
 def submit_pending_registration(db: Session, link: RegistrationLink, *, register_number: str, name: str,
                                  year_id=None, department_id=None, student_mobile=None, email=None,
-                                 parent_name=None, parent_mobile=None, photo_path=None) -> PendingRegistration:
+                                 parent_name=None, parent_mobile=None, photo_path=None,
+                                 password_hash: Optional[str] = None) -> PendingRegistration:
     # Atomic guard against concurrent submissions exceeding max_submissions or expiry race
     now_utc = datetime.utcnow()
     upd = (
@@ -95,7 +96,7 @@ def submit_pending_registration(db: Session, link: RegistrationLink, *, register
         hostel_id=link.hostel_id, registration_link_id=link.id, register_number=register_number,
         name=name, year_id=year_id, department_id=department_id, student_mobile=student_mobile,
         email=email, parent_name=parent_name, parent_mobile=parent_mobile, photo_path=photo_path,
-        status=PendingRegistrationStatus.PENDING,
+        password_hash=password_hash, status=PendingRegistrationStatus.PENDING,
     )
     db.add(pending)
     db.commit()
@@ -114,7 +115,7 @@ def approve_registration(db: Session, pending: PendingRegistration, admin_id: in
             year_id=pending.year_id, department_id=pending.department_id,
             student_mobile=pending.student_mobile, email=pending.email,
             parent_name=pending.parent_name, parent_mobile=pending.parent_mobile,
-            photo_path=pending.photo_path,
+            photo_path=pending.photo_path, password_hash=pending.password_hash,
         )
     except IntegrityError:
         db.rollback()

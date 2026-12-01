@@ -20,7 +20,11 @@ export default function PublicRegistrationForm() {
     parent_mobile: '',
     year_id: '',
     department_id: '',
+    temporary_password: '',
+    confirm_temporary_password: '',
   });
+  const [showTempPw, setShowTempPw] = useState(false);
+  const [showConfirmPw, setShowConfirmPw] = useState(false);
   const [photo, setPhoto] = useState(null);
   const [photoPreview, setPhotoPreview] = useState(null);
   const [photoError, setPhotoError] = useState(null);
@@ -93,6 +97,14 @@ export default function PublicRegistrationForm() {
       setSubmitError('Please fix the profile photo error before submitting.');
       return;
     }
+    if (!form.temporary_password || !form.temporary_password.trim() || form.temporary_password.length < 8) {
+      setSubmitError('Temporary password must be at least 8 characters long.');
+      return;
+    }
+    if (form.temporary_password !== form.confirm_temporary_password) {
+      setSubmitError('Temporary passwords do not match.');
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -106,6 +118,8 @@ export default function PublicRegistrationForm() {
         parent_mobile: form.parent_mobile.trim(),
         year_id: linkInfo.restrict_year_id || form.year_id || undefined,
         department_id: linkInfo.restrict_department_id || form.department_id || undefined,
+        temporary_password: form.temporary_password,
+        confirm_temporary_password: form.confirm_temporary_password,
       };
       const response = await submitRegistration(token, payload, photo);
       setResult(response);
@@ -127,7 +141,7 @@ export default function PublicRegistrationForm() {
           <p className="text-secondary text-sm" style={{ lineHeight: 1.6 }}>
             Your admission application (ID #{result.submission_id}) has been saved securely for review by{' '}
             <strong>{result.hostel_name || linkInfo?.hostel_name}</strong> administration.
-            Once approved, you will receive your login credentials.
+            Once approved, you can sign in using your register number and the temporary password you created.
           </p>
           <div className="flex flex-wrap gap-12 mt-24">
             <Link to={hostelPath} className="btn btn-primary flex-1">
@@ -310,6 +324,99 @@ export default function PublicRegistrationForm() {
               />
             </div>
           </div>
+
+          <div className="form-grid">
+            <div className="field">
+              <label htmlFor="reg-temp-password">Create Temporary Password *</label>
+              <div style={{ position: 'relative' }}>
+                <input
+                  id="reg-temp-password"
+                  className="input"
+                  type={showTempPw ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  value={form.temporary_password}
+                  onChange={(e) => setForm({ ...form, temporary_password: e.target.value })}
+                  placeholder="Minimum 8 characters"
+                  style={{ paddingRight: 64 }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowTempPw((prev) => !prev)}
+                  aria-label={showTempPw ? 'Hide temporary password' : 'Show temporary password'}
+                  style={{
+                    position: 'absolute',
+                    right: 8,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'transparent',
+                    border: 'none',
+                    color: 'var(--accent)',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    padding: '4px 6px',
+                  }}
+                >
+                  {showTempPw ? 'Hide' : 'Show'}
+                </button>
+              </div>
+              {form.temporary_password.length > 0 && form.temporary_password.length < 8 && (
+                <p className="text-xs mt-6" style={{ color: 'var(--danger)' }}>
+                  Must be at least 8 characters.
+                </p>
+              )}
+            </div>
+
+            <div className="field">
+              <label htmlFor="reg-confirm-password">Confirm Temporary Password *</label>
+              <div style={{ position: 'relative' }}>
+                <input
+                  id="reg-confirm-password"
+                  className="input"
+                  type={showConfirmPw ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  value={form.confirm_temporary_password}
+                  onChange={(e) => setForm({ ...form, confirm_temporary_password: e.target.value })}
+                  placeholder="Re-enter temporary password"
+                  style={{ paddingRight: 64 }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPw((prev) => !prev)}
+                  aria-label={showConfirmPw ? 'Hide confirm password' : 'Show confirm password'}
+                  style={{
+                    position: 'absolute',
+                    right: 8,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'transparent',
+                    border: 'none',
+                    color: 'var(--accent)',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    padding: '4px 6px',
+                  }}
+                >
+                  {showConfirmPw ? 'Hide' : 'Show'}
+                </button>
+              </div>
+              {form.confirm_temporary_password.length > 0 &&
+                form.temporary_password !== form.confirm_temporary_password && (
+                  <p className="text-xs mt-6" style={{ color: 'var(--danger)' }}>
+                    Temporary passwords do not match.
+                  </p>
+                )}
+            </div>
+          </div>
+
+          <p className="text-xs text-secondary mb-12" style={{ marginTop: -4 }}>
+            Minimum 8 characters. You will use this temporary password to sign in after admin approval and set a new permanent password on your first login.
+          </p>
 
           <button className="btn btn-primary btn-block mt-8" disabled={submitting}>
             {submitting ? 'Submitting Application...' : 'Submit Application for Review'}

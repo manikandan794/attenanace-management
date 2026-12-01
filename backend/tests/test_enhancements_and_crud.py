@@ -108,6 +108,8 @@ def test_registration_link_restriction_enforcement(client):
         "name": "Restricted Test",
         "year_id": wrong_year_id,
         "department_id": dept_id,
+        "temporary_password": "RestrPass1!",
+        "confirm_temporary_password": "RestrPass1!",
     })
     assert sub_fail.status_code == 400
 
@@ -117,6 +119,8 @@ def test_registration_link_restriction_enforcement(client):
         "name": "Restricted Pass",
         "year_id": year_id,
         "department_id": dept_id,
+        "temporary_password": "RestrPass1!",
+        "confirm_temporary_password": "RestrPass1!",
     })
     assert sub_ok.status_code in (200, 201)
 

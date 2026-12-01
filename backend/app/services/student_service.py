@@ -14,6 +14,7 @@ def create_student_with_credentials(
     room_id: Optional[int] = None, student_mobile: Optional[str] = None,
     email: Optional[str] = None, parent_name: Optional[str] = None,
     parent_mobile: Optional[str] = None, photo_path: Optional[str] = None,
+    password_hash: Optional[str] = None,
 ) -> tuple:
     """
     Section 4/7: admin-controlled admission. Creates the Student profile
@@ -48,9 +49,15 @@ def create_student_with_credentials(
         room = get_room_or_404(db, hostel_id, room_id)
         assign_student_to_room(db, student, room)
 
-    temp_password = generate_temp_password()
+    if password_hash:
+        temp_password = None
+        effective_hash = password_hash
+    else:
+        temp_password = generate_temp_password()
+        effective_hash = hash_password(temp_password)
+
     creds = StudentCredential(
-        student_id=student.id, password_hash=hash_password(temp_password), must_change_password=True,
+        student_id=student.id, password_hash=effective_hash, must_change_password=True,
     )
     db.add(creds)
     db.commit()
