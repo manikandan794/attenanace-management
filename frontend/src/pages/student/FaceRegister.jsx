@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import AppLayout from '../../components/AppLayout';
+import CameraViewport from '../../components/CameraViewport';
 import { useCamera } from '../../hooks/useCamera';
 import { getFaceStatus, registerOwnFace, deleteOwnFaceRegistration } from '../../api/attendance';
 import { useToast } from '../../context/ToastContext';
@@ -229,68 +230,24 @@ export default function FaceRegister() {
         </div>
 
         {/* Camera View / Fallback */}
-        {cameraLoading ? (
-          <div style={{ textAlign: 'center', padding: '48px 16px' }}>
-            <div className="spinner" style={{ margin: '0 auto 16px' }} />
-            <p className="text-secondary font-medium">Starting camera...</p>
-            <p className="text-xs text-muted mt-4">Please allow camera permissions if prompted by your browser.</p>
-          </div>
-        ) : cameraError ? (
-          <div style={{ textAlign: 'center', padding: '32px 16px' }}>
-            <div className="error-banner mb-16" style={{ textAlign: 'left' }}>
-              <strong>Camera Access Notice:</strong> {cameraError}
-            </div>
-            <button type="button" className="btn btn-primary" onClick={retry}>
-              &#8635; Retry Camera Access
-            </button>
-          </div>
-        ) : (
+        <CameraViewport
+          videoRef={videoRef}
+          loading={cameraLoading}
+          ready={ready}
+          error={cameraError}
+          onRetry={retry}
+          ovalBorderColor={
+            submitting
+              ? '2px solid var(--accent, #3b82f6)'
+              : lastResult?.status === 'ACCEPTED'
+              ? '2px solid #10b981'
+              : '2px dashed rgba(255, 255, 255, 0.65)'
+          }
+          bottomBanner={submitting ? 'Extracting ArcFace facial embeddings...' : getGuidance()}
+        />
+
+        {!cameraError && (
           <>
-            <div className="camera-frame" style={{ position: 'relative', overflow: 'hidden', borderRadius: 12 }}>
-              <video ref={videoRef} muted playsInline style={{ width: '100%', display: 'block' }} />
-
-              {/* Visual Oval Face Guide Overlay */}
-              <div
-                style={{
-                  position: 'absolute',
-                  top: '12%',
-                  left: '25%',
-                  width: '50%',
-                  height: '76%',
-                  border: submitting
-                    ? '2px solid var(--accent, #3b82f6)'
-                    : lastResult?.status === 'ACCEPTED'
-                    ? '2px solid #10b981'
-                    : '2px dashed rgba(255, 255, 255, 0.65)',
-                  borderRadius: '50%',
-                  boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.35)',
-                  pointerEvents: 'none',
-                  transition: 'border-color 0.2s ease',
-                }}
-              />
-
-              {/* Status Banner inside viewfinder */}
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: 12,
-                  left: 12,
-                  right: 12,
-                  background: 'rgba(0, 0, 0, 0.75)',
-                  backdropFilter: 'blur(8px)',
-                  color: '#fff',
-                  padding: '8px 14px',
-                  borderRadius: 8,
-                  fontSize: 13,
-                  textAlign: 'center',
-                }}
-              >
-                {submitting
-                  ? 'Extracting ArcFace facial embeddings...'
-                  : getGuidance()}
-              </div>
-            </div>
-
             {/* Sample Step Indicator Cards */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(90px, 1fr))', gap: 8, marginTop: 16 }}>
               <div
@@ -372,19 +329,22 @@ export default function FaceRegister() {
               <button
                 type="button"
                 className="btn btn-primary btn-block"
-                disabled={!ready || submitting || engineStatus === 'unavailable'}
+                disabled={!ready || cameraLoading || submitting || engineStatus === 'unavailable'}
                 onClick={captureSample}
               >
                 {submitting
                   ? 'Analyzing Frame...'
                   : engineStatus === 'unavailable'
                   ? 'Face Engine Unavailable'
+                  : cameraLoading || !ready
+                  ? 'Starting Camera...'
                   : 'Capture Face Sample'}
               </button>
               <button
                 type="button"
                 className="btn btn-secondary"
                 title="Restart webcam"
+                aria-label="Restart camera"
                 onClick={retry}
               >
                 &#8635;

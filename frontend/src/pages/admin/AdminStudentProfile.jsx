@@ -8,6 +8,7 @@ import { registerFaceForStudent, deleteFaceRegistration } from '../../api/attend
 import { useCamera } from '../../hooks/useCamera';
 import Badge from '../../components/Badge';
 import Modal from '../../components/Modal';
+import CameraViewport from '../../components/CameraViewport';
 import StudentAvatar from '../../components/StudentAvatar';
 import DeleteStudentModal from '../../components/DeleteStudentModal';
 import EditStudentModal from '../../components/EditStudentModal';
@@ -273,37 +274,20 @@ function AdminFaceRegisterModal({ student, studentPk, onClose, onDone }) {
         Capture face samples for student <strong>{student.register_number}</strong>.
       </p>
 
-      {cameraLoading ? (
-        <div style={{ textAlign: 'center', padding: '32px 16px' }}>
-          <div className="spinner" style={{ margin: '0 auto 12px' }} />
-          <p className="text-secondary text-sm">Initializing camera...</p>
-        </div>
-      ) : cameraError ? (
-        <div style={{ textAlign: 'center', padding: '24px 16px' }}>
-          <div className="error-banner mb-12">{cameraError}</div>
-          <button type="button" className="btn btn-primary btn-sm" onClick={retry}>
-            &#8635; Retry Camera
-          </button>
-        </div>
-      ) : (
-        <>
-          <div className="camera-frame" style={{ position: 'relative', borderRadius: 8, overflow: 'hidden' }}>
-            <video ref={videoRef} muted playsInline style={{ width: '100%', display: 'block' }} />
-            <div
-              style={{
-                position: 'absolute',
-                top: '12%',
-                left: '25%',
-                width: '50%',
-                height: '76%',
-                border: submitting ? '2px solid #3b82f6' : '2px dashed rgba(255,255,255,0.7)',
-                borderRadius: '50%',
-                boxShadow: '0 0 0 9999px rgba(0,0,0,0.35)',
-                pointerEvents: 'none',
-              }}
-            />
-          </div>
+      <CameraViewport
+        videoRef={videoRef}
+        loading={cameraLoading}
+        ready={ready}
+        error={cameraError}
+        onRetry={retry}
+        ovalBorderColor={submitting ? '2px solid #3b82f6' : '2px dashed rgba(255,255,255,0.7)'}
+        loadingText="Initializing camera..."
+        retryLabel="Retry Camera"
+        compact
+      />
 
+      {!cameraError && (
+        <>
           <div className="mt-12">
             <div className="flex-between text-xs text-secondary mb-4">
               <span>Samples: <strong>{sampleCount}</strong></span>
@@ -324,10 +308,19 @@ function AdminFaceRegisterModal({ student, studentPk, onClose, onDone }) {
             <button
               type="button"
               className="btn btn-primary btn-block"
-              disabled={!ready || submitting}
+              disabled={!ready || cameraLoading || submitting}
               onClick={handleCapture}
             >
-              {submitting ? 'Analyzing...' : 'Capture Sample'}
+              {submitting ? 'Analyzing...' : cameraLoading || !ready ? 'Starting Camera...' : 'Capture Sample'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              title="Restart webcam"
+              aria-label="Restart camera"
+              onClick={retry}
+            >
+              &#8635;
             </button>
             <button type="button" className="btn btn-secondary" onClick={onDone}>
               Done

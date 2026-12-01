@@ -821,12 +821,7 @@ function MessKioskView({ hostelLabel, overrideStatus, onRefreshOverride, onOpenO
       <div className="kiosk-grid">
         {/* Live Camera & Real Landmark Overlay */}
         <div className="card kiosk-cam-card">
-          {cameraLoading ? (
-            <div style={{ textAlign: 'center', padding: '72px 16px' }}>
-              <div className="spinner" style={{ margin: '0 auto 12px' }} />
-              <p className="text-secondary">Starting kiosk camera...</p>
-            </div>
-          ) : cameraError ? (
+          {cameraError ? (
             <div style={{ textAlign: 'center', padding: '48px 16px' }}>
               <div className="error-banner mb-16">{cameraError}</div>
               <button type="button" className="btn btn-primary" onClick={retry}>
@@ -837,10 +832,31 @@ function MessKioskView({ hostelLabel, overrideStatus, onRefreshOverride, onOpenO
             <div className="kiosk-viewport" data-tone={visuals.color}>
               <video
                 ref={videoRef}
+                autoPlay
                 muted
                 playsInline
                 className={`kiosk-video${mirrored ? ' mirrored' : ''}`}
               />
+
+              {(cameraLoading || !ready) && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '24px 16px',
+                    textAlign: 'center',
+                    background: 'rgba(7, 25, 18, 0.92)',
+                    zIndex: 5,
+                  }}
+                >
+                  <div className="spinner" style={{ margin: '0 auto 12px' }} />
+                  <p className="text-secondary">Starting kiosk camera...</p>
+                </div>
+              )}
 
               <FaceKioskCanvas
                 videoRef={videoRef}
