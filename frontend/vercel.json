@@ -22,15 +22,15 @@
     "rewrites":  [
                      {
                          "source":  "/api/:path*",
-                         "destination":  "https://giants-frog-broadcast-valentine.trycloudflare.com/api/:path*"
+                         "destination":  "https://province-honest-julian-lightweight.trycloudflare.com/api/:path*"
                      },
                      {
                          "source":  "/health",
-                         "destination":  "https://giants-frog-broadcast-valentine.trycloudflare.com/health"
+                         "destination":  "https://province-honest-julian-lightweight.trycloudflare.com/health"
                      },
                      {
                          "source":  "/ready",
-                         "destination":  "https://giants-frog-broadcast-valentine.trycloudflare.com/ready"
+                         "destination":  "https://province-honest-julian-lightweight.trycloudflare.com/ready"
                      },
                      {
                          "source":  "/((?!api/|health$|ready$|assets/|hostel-walkthrough/).*)",
