@@ -22,15 +22,15 @@
     "rewrites":  [
                      {
                          "source":  "/api/:path*",
-                         "destination":  "https://coverage-meetup-std-growth.trycloudflare.com/api/:path*"
+                         "destination":  "https://directly-bibliographic-sleeps-minds.trycloudflare.com/api/:path*"
                      },
                      {
                          "source":  "/health",
-                         "destination":  "https://coverage-meetup-std-growth.trycloudflare.com/health"
+                         "destination":  "https://directly-bibliographic-sleeps-minds.trycloudflare.com/health"
                      },
                      {
                          "source":  "/ready",
-                         "destination":  "https://coverage-meetup-std-growth.trycloudflare.com/ready"
+                         "destination":  "https://directly-bibliographic-sleeps-minds.trycloudflare.com/ready"
                      },
                      {
                          "source":  "/((?!api/|health$|ready$|assets/|hostel-walkthrough/).*)",
