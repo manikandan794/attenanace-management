@@ -22,15 +22,15 @@
     "rewrites":  [
                      {
                          "source":  "/api/:path*",
-                         "destination":  "https://recommend-charlie-helpful-elected.trycloudflare.com/api/:path*"
+                         "destination":  "https://wise-specialties-request-father.trycloudflare.com/api/:path*"
                      },
                      {
                          "source":  "/health",
-                         "destination":  "https://recommend-charlie-helpful-elected.trycloudflare.com/health"
+                         "destination":  "https://wise-specialties-request-father.trycloudflare.com/health"
                      },
                      {
                          "source":  "/ready",
-                         "destination":  "https://recommend-charlie-helpful-elected.trycloudflare.com/ready"
+                         "destination":  "https://wise-specialties-request-father.trycloudflare.com/ready"
                      },
                      {
                          "source":  "/((?!api/|health$|ready$|assets/|hostel-walkthrough/).*)",
